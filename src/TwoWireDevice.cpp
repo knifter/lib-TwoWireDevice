@@ -56,11 +56,7 @@ bool TwoWireDevice::begin(uint8_t address)
 bool TwoWireDevice::ping()
 {
     _beginTransmission();
-    _endTransmission();
-    if(_last_error == 0)
-        return true;
-    // Serial.printf("0x%02x : _last_error = %d (%s)\n", _i2caddr, _last_error, last_error_text());
-    return false;
+    return _endTransmission() == 0;
 };
 
 TwoWireDevice::error_t TwoWireDevice::last_error() const
