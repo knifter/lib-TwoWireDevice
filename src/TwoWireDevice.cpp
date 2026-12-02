@@ -299,7 +299,8 @@ uint32_t TwoWireDevice::readreg24_ML(const uint8_t reg)
     return read24_ML();
 };
 
-void TwoWireDevice::readreg(const uint8_t reg, uint8_t *buf, const uint8_t num)
+// Same contract as read(): returns num, or -1 on error (buf contents undefined, see last_error())
+int TwoWireDevice::readreg(const uint8_t reg, uint8_t *buf, const uint8_t num)
 {
 	uint8_t pos = 0;
 
@@ -312,16 +313,15 @@ void TwoWireDevice::readreg(const uint8_t reg, uint8_t *buf, const uint8_t num)
 		_wire.write(reg + pos);
 		_last_error = _wire.endTransmission();
 		if(_last_error)
-			return;
-		//TODO: check requestFrom result?
-		_requestFrom(read_now);
+			return -1;
+
+		if(_requestFrom(read_now) != read_now)
+			return -1;		// _last_error = ERROR_SHORTREAD
 
 		for(int i=0; i<read_now; i++)
-        {
-			buf[pos] = _wire.read();
-			pos++;
-		};
+			buf[pos++] = _wire.read();
 	};
+	return pos;
 };
 
 void TwoWireDevice::writereg(const uint8_t reg, const uint8_t *buf, const uint8_t num)

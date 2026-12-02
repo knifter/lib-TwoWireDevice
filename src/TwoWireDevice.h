@@ -54,7 +54,7 @@ class TwoWireDevice
         // Read/Write plain data / Building blocks
         int       read(uint8_t* buf, const uint8_t num);
         void	  write(const uint8_t* buf, const uint8_t num);
-        void 	  readreg(const uint8_t reg, uint8_t *buf, const uint8_t num);
+        int 	  readreg(const uint8_t reg, uint8_t *buf, const uint8_t num);
         void 	  writereg(const uint8_t reg, const uint8_t *buf, const uint8_t num);
         inline void writereg0(const uint8_t reg) { write8(reg); };
 
