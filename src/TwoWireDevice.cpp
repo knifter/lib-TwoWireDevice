@@ -125,6 +125,24 @@ void TwoWireDevice::write16_LM(const uint16_t data)
 	_endTransmission();
 };
 
+void TwoWireDevice::write24_ML(const uint32_t data)
+{
+	_beginTransmission();
+	_wire.write((uint8_t) (data >> 16));
+	_wire.write((uint8_t) (data >> 8));
+	_wire.write((uint8_t) data);
+	_endTransmission();
+};
+
+void TwoWireDevice::write24_LM(const uint32_t data)
+{
+	_beginTransmission();
+	_wire.write((uint8_t) data);
+	_wire.write((uint8_t) (data >> 8));
+	_wire.write((uint8_t) (data >> 16));
+	_endTransmission();
+};
+
 /**
  *  @brief  read uint16_t MSB->LSB after writing a command/register to device
  *  @param  none
@@ -278,6 +296,26 @@ uint32_t TwoWireDevice::readreg24_ML(const uint8_t reg)
     if(_last_error)
         return 0xFFFFFF;
     return read24_ML();
+};
+
+void TwoWireDevice::writereg24_ML(const uint8_t reg, const uint32_t value)
+{
+	_beginTransmission();
+	_wire.write(reg);
+	_wire.write((uint8_t) (value >> 16));	// MSB
+	_wire.write((uint8_t) (value >> 8));
+	_wire.write((uint8_t) value);			// LSB
+	_endTransmission();
+};
+
+void TwoWireDevice::writereg24_LM(const uint8_t reg, const uint32_t value)
+{
+	_beginTransmission();
+	_wire.write(reg);
+	_wire.write((uint8_t) value);			// LSB
+	_wire.write((uint8_t) (value >> 8));
+	_wire.write((uint8_t) (value >> 16));	// MSB
+	_endTransmission();
 };
 
 // Same contract as read(): returns true if all num bytes were read. On false, buf contents are undefined, see last_error()

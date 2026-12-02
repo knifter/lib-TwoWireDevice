@@ -80,16 +80,16 @@ class TwoWireDevice
 
         // 24-bit data/registers
         uint32_t  read24_ML();
-        // 	void      write24_ML(const uint32_t data);
+        void      write24_ML(const uint32_t data);
 
         uint32_t  read24_LM();
-        // 	void	  write24_LM(const uint32_t data);
+        void      write24_LM(const uint32_t data);
 
         uint32_t  readreg24_LM(const uint8_t reg);
-        //         void      writereg24_ML(const uint8_t reg, const uint32_t value);
+        void      writereg24_LM(const uint8_t reg, const uint32_t value);
 
         uint32_t  readreg24_ML(const uint8_t reg);
-        //         void      writereg24_ML(const uint8_t reg, const uint32_t value);
+        void      writereg24_ML(const uint8_t reg, const uint32_t value);
 
         // Members
         uint8_t _i2caddr;
