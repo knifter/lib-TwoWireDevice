@@ -197,14 +197,8 @@ bool TwoWireDevice::read(uint8_t* buf, const uint8_t num)
 
 void TwoWireDevice::write(const uint8_t* buf, const uint8_t num)
 {
-	uint8_t cnt = 0;
-
 	_beginTransmission();
-
-	//on arduino we need to read in 32 byte chunks
-	while(cnt < num)
-		_wire.write(buf[cnt++]);
-
+	_wire.write(buf, num);
 	_endTransmission();
 
 	return;
