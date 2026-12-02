@@ -1,7 +1,5 @@
 #include "TwoWireDevice.h"
 
-#include "Arduino.h"
-#include <stdio.h>
 #if defined(ARDUINO_ARCH_ESP32)
     #include "esp32-hal-i2c.h"
 #endif
@@ -65,11 +63,11 @@ bool TwoWireDevice::ping()
 	return false;
 };
 
-TwoWireDevice::error_t TwoWireDevice::last_error()
+TwoWireDevice::error_t TwoWireDevice::last_error() const
 {
 	return static_cast<error_t>(_last_error);
 };
-const char* TwoWireDevice::last_error_text()
+const char* TwoWireDevice::last_error_text() const
 {
 	switch(_last_error)
 	{
@@ -156,17 +154,6 @@ uint16_t TwoWireDevice::read16_LM()
 uint32_t TwoWireDevice::read24_ML()
 {
     _requestFrom((uint8_t)3);
-
-	// union {
-	// 	uint8_t bytes[4];
-	// 	uint32_t value;
-	// } res;
-	// res.bytes[3] = 0;
-	// res.bytes[2] = _wire.read();
-	// res.bytes[1] = _wire.read();
-	// res.bytes[0] = _wire.read();
-	// return res.value;
-
     uint8_t b2 = _wire.read();
     uint8_t b1 = _wire.read();
     uint8_t b0 = _wire.read();
@@ -200,8 +187,6 @@ void TwoWireDevice::write(const uint8_t* buf, const uint8_t num)
 	_beginTransmission();
 	_wire.write(buf, num);
 	_endTransmission();
-
-	return;
 };
 
 /**************************************************************************/
@@ -235,9 +220,9 @@ uint8_t TwoWireDevice::readreg8(const uint8_t reg)
 };
 
 /**
- *  @brief  write uint16_t from the specified register MSB, LSB
- *  @param  reg uint8_t - the register to read
- *  @returns uint16_t - register value
+ *  @brief  write uint16_t to the specified register, MSB first
+ *  @param  reg uint8_t - the register to write to
+ *  @param  value uint16_t - the value to write
  */
 void TwoWireDevice::writereg16_ML(const uint8_t reg, const uint16_t value)
 {
@@ -249,7 +234,7 @@ void TwoWireDevice::writereg16_ML(const uint8_t reg, const uint16_t value)
 };
 
 /**
- *  @brief  read uint16_t from the specified register LSB, MSB
+ *  @brief  read uint16_t from the specified register, MSB first
  *  @param  reg uint8_t - the register to read
  *  @returns uint16_t - register value
  */
@@ -267,7 +252,7 @@ void TwoWireDevice::writereg16_LM(const uint8_t reg, const uint16_t value)
     _beginTransmission();
     _wire.write(reg);
  	_wire.write((uint8_t) value);			// LSB
-	_wire.write((uint8_t) (value >> 8));	// LSB
+	_wire.write((uint8_t) (value >> 8));	// MSB
     _endTransmission();
 };
 

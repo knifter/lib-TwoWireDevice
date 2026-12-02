@@ -18,7 +18,7 @@
     #endif
 #endif
 
-/* Adafruit usesd _LE (litte-endian) suffix for _LM
+/* Adafruit uses the _LE (little-endian) suffix for _LM
  */
 
 class TwoWireDevice
@@ -38,7 +38,7 @@ class TwoWireDevice
             ERROR_OK = 0,
             ERROR_DATALONG,         // 1    Too much data?
             ERROR_NACK_ADDR,        // 2    Device did not ack on address write
-            ERROR_NACK_DATA,        // 3    Device did not ack the read
+            ERROR_NACK_DATA,        // 3    Device did not ack a data byte we sent
             ERROR_OTHER,            // 4
             ERROR_TIMEOUT,          // 5
             ERROR_MEMORY,           // 6
@@ -47,8 +47,8 @@ class TwoWireDevice
             ERROR_SHORTREAD = 32,   // 32    (This lib only)
             ERROR_NO_BEGIN_BUS,     // 33    Wire.begin() was not called before device.begin()
         };
-        error_t     last_error();
-        const char* last_error_text();
+        error_t     last_error() const;
+        const char* last_error_text() const;
 
     protected:
         // Read/Write plain data / Building blocks
@@ -94,7 +94,7 @@ class TwoWireDevice
         // Members
         uint8_t _i2caddr;
         uint8_t _last_error = 0;
-        TwoWire& _wire = Wire;
+        TwoWire& _wire;
 
     private:
         void _beginTransmission();
