@@ -17,6 +17,17 @@ uint8_t TwoWireDevice::_endTransmission(const bool stop)
     return _last_error;
 };
 
+// Write the register address without a STOP: the following _requestFrom() starts with a
+// repeated START, making register write + read one transaction (required by SMBus devices).
+// Note: on ESP32 endTransmission(false) only queues the write, so address NACKs show up
+// in the following _requestFrom() as ERROR_SHORTREAD.
+void TwoWireDevice::_writeRegAddr(const uint8_t reg)
+{
+    _beginTransmission();
+    _wire.write(reg);
+    _endTransmission(false); // false = set up for repeated-start
+};
+
 uint8_t TwoWireDevice::_requestFrom(uint8_t len)
 {
 		uint8_t got = _wire.requestFrom(_i2caddr, len);
@@ -223,7 +234,7 @@ void TwoWireDevice::writereg8(const uint8_t reg, const uint8_t value)
 /**************************************************************************/
 uint8_t TwoWireDevice::readreg8(const uint8_t reg)
 {
-    write8(reg);
+    _writeRegAddr(reg);
     if(_last_error)
         return 0xFF;
     return read8();
@@ -250,7 +261,7 @@ void TwoWireDevice::writereg16_ML(const uint8_t reg, const uint16_t value)
  */
 uint16_t TwoWireDevice::readreg16_ML(const uint8_t reg)
 {
-    write8(reg);
+    _writeRegAddr(reg);
     if(_last_error)
         return 0xFFFF;
     return read16_ML();
@@ -268,21 +279,15 @@ void TwoWireDevice::writereg16_LM(const uint8_t reg, const uint16_t value)
 
 uint16_t TwoWireDevice::readreg16_LM(const uint8_t reg)
 {
-    // _beginTransmission();
-    // _wire.write(reg);
-    // _wire.endTransmission();
-    write8(reg);
+    _writeRegAddr(reg);
     if(_last_error)
         return 0xFFFF;
-
-    // _requestFrom((uint8_t)2);
-    // return ((_wire.read()) | _wire.read() << 8);
     return read16_LM();
 };
 
 uint32_t TwoWireDevice::readreg24_LM(const uint8_t reg)
 {
-    write8(reg);
+    _writeRegAddr(reg);
     if(_last_error)
         return 0xFFFFFF;
     return read24_LM();
@@ -290,7 +295,7 @@ uint32_t TwoWireDevice::readreg24_LM(const uint8_t reg)
 
 uint32_t TwoWireDevice::readreg24_ML(const uint8_t reg)
 {
-    write8(reg);
+    _writeRegAddr(reg);
     if(_last_error)
         return 0xFFFFFF;
     return read24_ML();
@@ -301,9 +306,7 @@ uint32_t TwoWireDevice::readreg24_ML(const uint8_t reg)
 // Larger reads fail with ERROR_SHORTREAD.
 bool TwoWireDevice::readreg(const uint8_t reg, uint8_t *buf, const uint8_t num)
 {
-	_beginTransmission();
-	_wire.write(reg);
-	_last_error = _wire.endTransmission();
+	_writeRegAddr(reg);
 	if(_last_error)
 		return false;
 

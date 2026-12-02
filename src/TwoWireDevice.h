@@ -98,6 +98,8 @@ class TwoWireDevice
 
     private:
         void _beginTransmission();
+        uint8_t _endTransmission(const bool stop = true);
+        void _writeRegAddr(const uint8_t reg);
         uint8_t _requestFrom(uint8_t len);
 
     public: // more readable errors if public
