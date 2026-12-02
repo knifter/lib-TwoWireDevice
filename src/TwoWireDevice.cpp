@@ -165,7 +165,8 @@ uint32_t TwoWireDevice::read24_LM()
     return (b0 | (uint32_t)b1 << 8 | (uint32_t)b2 << 16);
 };
 
-int TwoWireDevice::read(uint8_t* buf, const uint8_t num)
+// Returns true if all num bytes were read. On false, buf contents are undefined, see last_error()
+bool TwoWireDevice::read(uint8_t* buf, const uint8_t num)
 {
 	uint8_t cnt = 0;
 
@@ -176,7 +177,7 @@ int TwoWireDevice::read(uint8_t* buf, const uint8_t num)
 		// Serial.printf("requestFrom(%x, %d)\n", _i2caddr, read_now);
 		uint8_t has_read = _requestFrom(read_now);
 		if(has_read != read_now)
-			return -1;
+			return false;	// _last_error = ERROR_SHORTREAD
 
 		for(int i=0; i<read_now; i++)
         {
@@ -184,7 +185,7 @@ int TwoWireDevice::read(uint8_t* buf, const uint8_t num)
 			cnt++;
 		};
 	};
-	return cnt;
+	return true;
 };
 
 void TwoWireDevice::write(const uint8_t* buf, const uint8_t num)
@@ -299,8 +300,8 @@ uint32_t TwoWireDevice::readreg24_ML(const uint8_t reg)
     return read24_ML();
 };
 
-// Same contract as read(): returns num, or -1 on error (buf contents undefined, see last_error())
-int TwoWireDevice::readreg(const uint8_t reg, uint8_t *buf, const uint8_t num)
+// Same contract as read(): returns true if all num bytes were read. On false, buf contents are undefined, see last_error()
+bool TwoWireDevice::readreg(const uint8_t reg, uint8_t *buf, const uint8_t num)
 {
 	uint8_t pos = 0;
 
@@ -313,15 +314,15 @@ int TwoWireDevice::readreg(const uint8_t reg, uint8_t *buf, const uint8_t num)
 		_wire.write(reg + pos);
 		_last_error = _wire.endTransmission();
 		if(_last_error)
-			return -1;
+			return false;
 
 		if(_requestFrom(read_now) != read_now)
-			return -1;		// _last_error = ERROR_SHORTREAD
+			return false;	// _last_error = ERROR_SHORTREAD
 
 		for(int i=0; i<read_now; i++)
 			buf[pos++] = _wire.read();
 	};
-	return pos;
+	return true;
 };
 
 void TwoWireDevice::writereg(const uint8_t reg, const uint8_t *buf, const uint8_t num)
