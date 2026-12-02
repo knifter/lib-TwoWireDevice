@@ -11,6 +11,12 @@ void TwoWireDevice::_beginTransmission()
     _wire.beginTransmission(_i2caddr);
 };
 
+uint8_t TwoWireDevice::_endTransmission(const bool stop)
+{
+    _last_error = _wire.endTransmission(stop);
+    return _last_error;
+};
+
 uint8_t TwoWireDevice::_requestFrom(uint8_t len)
 {
 		uint8_t got = _wire.requestFrom(_i2caddr, len);
@@ -41,7 +47,7 @@ bool TwoWireDevice::begin(uint8_t address)
 bool TwoWireDevice::ping()
 {
     _beginTransmission();
-	_last_error = _wire.endTransmission();
+	_endTransmission();
     if(_last_error == 0)
 		return true;
 	// Serial.printf("0x%02x : _last_error = %d (%s)\n", _i2caddr, _last_error, last_error_text());
@@ -91,7 +97,7 @@ void TwoWireDevice::write8(const uint8_t data)
 {
 	_beginTransmission();
 	_wire.write(data);
-	_last_error = _wire.endTransmission();
+	_endTransmission();
 };
 
 void TwoWireDevice::write16_ML(const uint16_t data)
@@ -99,7 +105,7 @@ void TwoWireDevice::write16_ML(const uint16_t data)
 	_beginTransmission();
 	_wire.write(data >> 8);
     _wire.write(data & 0xFF);
-	_last_error = _wire.endTransmission();
+	_endTransmission();
 };
 
 void TwoWireDevice::write16_LM(const uint16_t data)
@@ -107,7 +113,7 @@ void TwoWireDevice::write16_LM(const uint16_t data)
 	_beginTransmission();
     _wire.write(data & 0xFF);
 	_wire.write(data >> 8);
-	_last_error = _wire.endTransmission();
+	_endTransmission();
 };
 
 /**
@@ -188,7 +194,7 @@ void TwoWireDevice::write(const uint8_t* buf, const uint8_t num)
 	while(cnt < num)
 		_wire.write(buf[cnt++]);
 
-	_last_error = _wire.endTransmission();
+	_endTransmission();
 
 	return;
 };
@@ -205,7 +211,7 @@ void TwoWireDevice::writereg8(const uint8_t reg, const uint8_t value)
 	_beginTransmission();
 	_wire.write(reg);
 	_wire.write(value);
-	_last_error = _wire.endTransmission();
+	_endTransmission();
 };
 
 /**************************************************************************/
@@ -234,7 +240,7 @@ void TwoWireDevice::writereg16_ML(const uint8_t reg, const uint16_t value)
     _wire.write(reg);
 	_wire.write((uint8_t) (value >> 8));
  	_wire.write((uint8_t) value);
-    _last_error = _wire.endTransmission();	
+    _endTransmission();
 };
 
 /**
@@ -257,7 +263,7 @@ void TwoWireDevice::writereg16_LM(const uint8_t reg, const uint16_t value)
     _wire.write(reg);
  	_wire.write((uint8_t) value);			// LSB
 	_wire.write((uint8_t) (value >> 8));	// LSB
-    _last_error = _wire.endTransmission();	
+    _endTransmission();
 };
 
 uint16_t TwoWireDevice::readreg16_LM(const uint8_t reg)
@@ -309,5 +315,5 @@ void TwoWireDevice::writereg(const uint8_t reg, const uint8_t *buf, const uint8_
 	_beginTransmission();
 	_wire.write(reg);
 	_wire.write(buf, num);
-	_last_error = _wire.endTransmission();
+	_endTransmission();
 };
