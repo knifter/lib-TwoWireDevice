@@ -53,9 +53,9 @@ class TwoWireDevice
     protected:
         // Read/Write plain data / Building blocks
         bool      read(uint8_t* buf, const uint8_t num);
-        void	  write(const uint8_t* buf, const uint8_t num);
-        bool 	  readreg(const uint8_t reg, uint8_t *buf, const uint8_t num);
-        void 	  writereg(const uint8_t reg, const uint8_t *buf, const uint8_t num);
+        void      write(const uint8_t* buf, const uint8_t num);
+        bool      readreg(const uint8_t reg, uint8_t *buf, const uint8_t num);
+        void      writereg(const uint8_t reg, const uint8_t *buf, const uint8_t num);
         inline void writereg0(const uint8_t reg) { write8(reg); };
 
         // 8-bit

@@ -28,7 +28,7 @@ void TwoWireDevice::_writeRegAddr(const uint8_t reg)
 
 uint8_t TwoWireDevice::_requestFrom(uint8_t len)
 {
-		uint8_t got = _wire.requestFrom(_i2caddr, len);
+    uint8_t got = _wire.requestFrom(_i2caddr, len);
     _last_error = (got == len) ? ERROR_OK : ERROR_SHORTREAD;
     return got;
 };
@@ -56,34 +56,34 @@ bool TwoWireDevice::begin(uint8_t address)
 bool TwoWireDevice::ping()
 {
     _beginTransmission();
-	_endTransmission();
+    _endTransmission();
     if(_last_error == 0)
-		return true;
-	// Serial.printf("0x%02x : _last_error = %d (%s)\n", _i2caddr, _last_error, last_error_text());
-	return false;
+        return true;
+    // Serial.printf("0x%02x : _last_error = %d (%s)\n", _i2caddr, _last_error, last_error_text());
+    return false;
 };
 
 TwoWireDevice::error_t TwoWireDevice::last_error() const
 {
-	return static_cast<error_t>(_last_error);
+    return static_cast<error_t>(_last_error);
 };
 const char* TwoWireDevice::last_error_text() const
 {
-	switch(_last_error)
-	{
-		case TwoWireDevice::ERROR_OK: 			return "OK";
-		case TwoWireDevice::ERROR_DATALONG: 	return "Data too long";
-    	case TwoWireDevice::ERROR_NACK_ADDR: 	return "NACK on address";
-    	case TwoWireDevice::ERROR_NACK_DATA: 	return "NACK on data";
-    	case TwoWireDevice::ERROR_OTHER: 		return "BUS/Other";
-    	case TwoWireDevice::ERROR_TIMEOUT: 		return "Timeout";
-    	case TwoWireDevice::ERROR_MEMORY: 		return "MEMORY";
-    	case TwoWireDevice::ERROR_CONTINUE: 	return "OK CONTINUE";
-    	case TwoWireDevice::ERROR_NO_BEGIN: 	return "No beginTransaction()";
-    	case TwoWireDevice::ERROR_SHORTREAD: 	return "Short read";
-    	case TwoWireDevice::ERROR_NO_BEGIN_BUS: return "Bus not started";
-		default: return "Unknown error";
-	};
+    switch(_last_error)
+    {
+        case TwoWireDevice::ERROR_OK:           return "OK";
+        case TwoWireDevice::ERROR_DATALONG:     return "Data too long";
+        case TwoWireDevice::ERROR_NACK_ADDR:    return "NACK on address";
+        case TwoWireDevice::ERROR_NACK_DATA:    return "NACK on data";
+        case TwoWireDevice::ERROR_OTHER:        return "BUS/Other";
+        case TwoWireDevice::ERROR_TIMEOUT:      return "Timeout";
+        case TwoWireDevice::ERROR_MEMORY:       return "MEMORY";
+        case TwoWireDevice::ERROR_CONTINUE:     return "OK CONTINUE";
+        case TwoWireDevice::ERROR_NO_BEGIN:     return "No beginTransaction()";
+        case TwoWireDevice::ERROR_SHORTREAD:    return "Short read";
+        case TwoWireDevice::ERROR_NO_BEGIN_BUS: return "Bus not started";
+        default: return "Unknown error";
+    };
 };
 
 /**
@@ -93,7 +93,7 @@ const char* TwoWireDevice::last_error_text() const
  */
 uint8_t TwoWireDevice::read8()
 {
-	_requestFrom((uint8_t) 1);
+    _requestFrom((uint8_t) 1);
     return _wire.read();
 };
 
@@ -104,43 +104,43 @@ uint8_t TwoWireDevice::read8()
  */
 void TwoWireDevice::write8(const uint8_t data)
 {
-	_beginTransmission();
-	_wire.write(data);
-	_endTransmission();
+    _beginTransmission();
+    _wire.write(data);
+    _endTransmission();
 };
 
 void TwoWireDevice::write16_ML(const uint16_t data)
 {
-	_beginTransmission();
-	_wire.write(data >> 8);
+    _beginTransmission();
+    _wire.write(data >> 8);
     _wire.write(data & 0xFF);
-	_endTransmission();
+    _endTransmission();
 };
 
 void TwoWireDevice::write16_LM(const uint16_t data)
 {
-	_beginTransmission();
+    _beginTransmission();
     _wire.write(data & 0xFF);
-	_wire.write(data >> 8);
-	_endTransmission();
+    _wire.write(data >> 8);
+    _endTransmission();
 };
 
 void TwoWireDevice::write24_ML(const uint32_t data)
 {
-	_beginTransmission();
-	_wire.write((uint8_t) (data >> 16));
-	_wire.write((uint8_t) (data >> 8));
-	_wire.write((uint8_t) data);
-	_endTransmission();
+    _beginTransmission();
+    _wire.write((uint8_t) (data >> 16));
+    _wire.write((uint8_t) (data >> 8));
+    _wire.write((uint8_t) data);
+    _endTransmission();
 };
 
 void TwoWireDevice::write24_LM(const uint32_t data)
 {
-	_beginTransmission();
-	_wire.write((uint8_t) data);
-	_wire.write((uint8_t) (data >> 8));
-	_wire.write((uint8_t) (data >> 16));
-	_endTransmission();
+    _beginTransmission();
+    _wire.write((uint8_t) data);
+    _wire.write((uint8_t) (data >> 8));
+    _wire.write((uint8_t) (data >> 16));
+    _endTransmission();
 };
 
 /**
@@ -192,19 +192,19 @@ uint32_t TwoWireDevice::read24_LM()
 // Larger reads fail with ERROR_SHORTREAD.
 bool TwoWireDevice::read(uint8_t* buf, const uint8_t num)
 {
-	if(_requestFrom(num) != num)
-		return false;	// _last_error = ERROR_SHORTREAD
+    if(_requestFrom(num) != num)
+        return false;   // _last_error = ERROR_SHORTREAD
 
-	for(uint8_t i=0; i<num; i++)
-		buf[i] = _wire.read();
-	return true;
+    for(uint8_t i=0; i<num; i++)
+        buf[i] = _wire.read();
+    return true;
 };
 
 void TwoWireDevice::write(const uint8_t* buf, const uint8_t num)
 {
-	_beginTransmission();
-	_wire.write(buf, num);
-	_endTransmission();
+    _beginTransmission();
+    _wire.write(buf, num);
+    _endTransmission();
 };
 
 /**************************************************************************/
@@ -216,10 +216,10 @@ void TwoWireDevice::write(const uint8_t* buf, const uint8_t num)
 /**************************************************************************/
 void TwoWireDevice::writereg8(const uint8_t reg, const uint8_t value)
 {
-	_beginTransmission();
-	_wire.write(reg);
-	_wire.write(value);
-	_endTransmission();
+    _beginTransmission();
+    _wire.write(reg);
+    _wire.write(value);
+    _endTransmission();
 };
 
 /**************************************************************************/
@@ -246,8 +246,8 @@ void TwoWireDevice::writereg16_ML(const uint8_t reg, const uint16_t value)
 {
     _beginTransmission();
     _wire.write(reg);
-	_wire.write((uint8_t) (value >> 8));
- 	_wire.write((uint8_t) value);
+    _wire.write((uint8_t) (value >> 8));
+    _wire.write((uint8_t) value);
     _endTransmission();
 };
 
@@ -269,8 +269,8 @@ void TwoWireDevice::writereg16_LM(const uint8_t reg, const uint16_t value)
 {
     _beginTransmission();
     _wire.write(reg);
- 	_wire.write((uint8_t) value);			// LSB
-	_wire.write((uint8_t) (value >> 8));	// MSB
+    _wire.write((uint8_t) value);           // LSB
+    _wire.write((uint8_t) (value >> 8));    // MSB
     _endTransmission();
 };
 
@@ -300,22 +300,22 @@ uint32_t TwoWireDevice::readreg24_ML(const uint8_t reg)
 
 void TwoWireDevice::writereg24_ML(const uint8_t reg, const uint32_t value)
 {
-	_beginTransmission();
-	_wire.write(reg);
-	_wire.write((uint8_t) (value >> 16));	// MSB
-	_wire.write((uint8_t) (value >> 8));
-	_wire.write((uint8_t) value);			// LSB
-	_endTransmission();
+    _beginTransmission();
+    _wire.write(reg);
+    _wire.write((uint8_t) (value >> 16));   // MSB
+    _wire.write((uint8_t) (value >> 8));
+    _wire.write((uint8_t) value);           // LSB
+    _endTransmission();
 };
 
 void TwoWireDevice::writereg24_LM(const uint8_t reg, const uint32_t value)
 {
-	_beginTransmission();
-	_wire.write(reg);
-	_wire.write((uint8_t) value);			// LSB
-	_wire.write((uint8_t) (value >> 8));
-	_wire.write((uint8_t) (value >> 16));	// MSB
-	_endTransmission();
+    _beginTransmission();
+    _wire.write(reg);
+    _wire.write((uint8_t) value);           // LSB
+    _wire.write((uint8_t) (value >> 8));
+    _wire.write((uint8_t) (value >> 16));   // MSB
+    _endTransmission();
 };
 
 // Same contract as read(): returns true if all num bytes were read. On false, buf contents are undefined, see last_error()
@@ -323,17 +323,17 @@ void TwoWireDevice::writereg24_LM(const uint8_t reg, const uint32_t value)
 // Larger reads fail with ERROR_SHORTREAD.
 bool TwoWireDevice::readreg(const uint8_t reg, uint8_t *buf, const uint8_t num)
 {
-	_writeRegAddr(reg);
-	if(_last_error)
-		return false;
+    _writeRegAddr(reg);
+    if(_last_error)
+        return false;
 
-	return read(buf, num);
+    return read(buf, num);
 };
 
 void TwoWireDevice::writereg(const uint8_t reg, const uint8_t *buf, const uint8_t num)
 {
-	_beginTransmission();
-	_wire.write(reg);
-	_wire.write(buf, num);
-	_endTransmission();
+    _beginTransmission();
+    _wire.write(reg);
+    _wire.write(buf, num);
+    _endTransmission();
 };
