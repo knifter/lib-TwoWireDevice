@@ -166,25 +166,15 @@ uint32_t TwoWireDevice::read24_LM()
 };
 
 // Returns true if all num bytes were read. On false, buf contents are undefined, see last_error()
+// Single transaction: num is limited by the platform's Wire buffer (32 bytes on AVR, 128 on ESP32).
+// Larger reads fail with ERROR_SHORTREAD.
 bool TwoWireDevice::read(uint8_t* buf, const uint8_t num)
 {
-	uint8_t cnt = 0;
+	if(_requestFrom(num) != num)
+		return false;	// _last_error = ERROR_SHORTREAD
 
-	//on arduino we need to read in 32 byte chunks
-	while(cnt < num)
-    {
-		uint8_t read_now = min(32, (num - cnt));
-		// Serial.printf("requestFrom(%x, %d)\n", _i2caddr, read_now);
-		uint8_t has_read = _requestFrom(read_now);
-		if(has_read != read_now)
-			return false;	// _last_error = ERROR_SHORTREAD
-
-		for(int i=0; i<read_now; i++)
-        {
-			buf[cnt] = _wire.read();
-			cnt++;
-		};
-	};
+	for(uint8_t i=0; i<num; i++)
+		buf[i] = _wire.read();
 	return true;
 };
 
@@ -301,28 +291,17 @@ uint32_t TwoWireDevice::readreg24_ML(const uint8_t reg)
 };
 
 // Same contract as read(): returns true if all num bytes were read. On false, buf contents are undefined, see last_error()
+// Single transaction: num is limited by the platform's Wire buffer (32 bytes on AVR, 128 on ESP32).
+// Larger reads fail with ERROR_SHORTREAD.
 bool TwoWireDevice::readreg(const uint8_t reg, uint8_t *buf, const uint8_t num)
 {
-	uint8_t pos = 0;
+	_beginTransmission();
+	_wire.write(reg);
+	_last_error = _wire.endTransmission();
+	if(_last_error)
+		return false;
 
-	//on arduino we need to read in 32 byte chunks
-	// Each chunk re-addresses at reg + pos: assumes the device auto-increments its register pointer
-	while(pos < num)
-    {
-		uint8_t read_now = min(32, (num - pos));
-		_beginTransmission();
-		_wire.write(reg + pos);
-		_last_error = _wire.endTransmission();
-		if(_last_error)
-			return false;
-
-		if(_requestFrom(read_now) != read_now)
-			return false;	// _last_error = ERROR_SHORTREAD
-
-		for(int i=0; i<read_now; i++)
-			buf[pos++] = _wire.read();
-	};
-	return true;
+	return read(buf, num);
 };
 
 void TwoWireDevice::writereg(const uint8_t reg, const uint8_t *buf, const uint8_t num)
